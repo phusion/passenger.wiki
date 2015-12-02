@@ -1,14 +1,14 @@
-Unicorn and Phusion Passenger are both application servers that support Ruby. Although they share similar basic features, there are large differences in how they approach usage, and large differences in technical decisions and trade-offs.
+Unicorn and Passenger are both application servers that support Ruby. Although they share similar basic features, there are large differences in how they approach usage, and large differences in technical decisions and trade-offs.
 
 ## Ease of use
 
-Phusion Passenger takes a more holistic approach, and is more like a total, seamless and integrated solution. It requires less system administration knowledge, is easier to setup and requires less human management.
+Passenger takes a more holistic approach, and is more like a total, seamless and integrated solution. It requires less system administration knowledge, is easier to setup and requires less human management.
 
 Unicorn acts more like a specialized component that you have to integrate in a larger system. Using Unicorn requires more system administration knowledge and skills.
 
 ## Scalability
 
-Both Unicorn and Phusion Passenger can be scaled easily, through the use of HTTP load balancing tools and reverse proxies such as HAProxy and Nginx. Both of them support both inter-server scalability (scaling to multiple servers) as well as intra-server scalability (scaling within a server, on the process level). Both support spawning arbitrary number of processes to support concurrency scenarios.
+Both Unicorn and Passenger can be scaled easily, through the use of HTTP load balancing tools and reverse proxies such as HAProxy and Nginx. Both of them support both inter-server scalability (scaling to multiple servers) as well as intra-server scalability (scaling within a server, on the process level). Both support spawning arbitrary number of processes to support concurrency scenarios.
 
 ## Concurrency
 
@@ -22,19 +22,18 @@ Phusion Passenger Enterprise can be hybrid multi-process multi-threaded. That is
 
 ## Performance
 
-Performance characteristics depends on the workload, so this should be explained in two parts.
+As of version 5.x, the Passenger HTTP engine [has been rewritten from the ground up](http://www.rubyraptor.org/how-we-made-raptor-up-to-4x-faster-than-unicorn-and-up-to-2x-faster-than-puma-torquebox/) for performance. Passenger's core is written in hand-optimized C++ and uses many low-level techniques to squeeze every bit of performance out of it. Some of the techniques used in Passenger 5 include:
 
-### CPU-bound, fast requests
+ * [High-performance HTTP parsing and event handling](http://www.rubyraptor.org/how-we-made-raptor-up-to-4x-faster-than-unicorn-and-up-to-2x-faster-than-puma-torquebox/#nodejs_http_parser)
+ * [A hybrid evented/multithreaded I/O handling model](http://www.rubyraptor.org/how-we-made-raptor-up-to-4x-faster-than-unicorn-and-up-to-2x-faster-than-puma-torquebox/#one_event_loop_per_thread)
+ * [An advanced zero-copy architecture, with the goal of minimizing memory latencies](http://www.rubyraptor.org/how-we-made-raptor-up-to-4x-faster-than-unicorn-and-up-to-2x-faster-than-puma-torquebox/#zero_copy)
+ * [Avoiding slow dynamic memory allocation operations](http://www.rubyraptor.org/how-we-made-raptor-up-to-4x-faster-than-unicorn-and-up-to-2x-faster-than-puma-torquebox/#avoiding_dynamic_memory_allocations)
+ * [Optimized hash tables](http://www.rubyraptor.org/pointer-tagging-linked-string-hash-tables-turbocaching-and-other-raptor-optimizations/#hash_tables)
+ * [Turbocaching: a builtin high-performance HTTP cache for burst requests](http://www.rubyraptor.org/pointer-tagging-linked-string-hash-tables-turbocaching-and-other-raptor-optimizations/#turbocaching)
 
-For CPU-bound, fast requests that don't involve blocking I/O, Unicorn and Phusion Passenger (both the open source and Enterprise variant) perform similarly in production, but differently in microbenchmarks. In microbenchmarks Unicorn is faster because in Phusion Passenger, all data goes through an additional process, the PassengerHelperAgent, which sanitizes request headers, coordinates process spawning, collects statistics, etc. The overhead is not big, approximately a little more than an extra `read()`/`write()` call to the kernel. The difference is almost unnoticable when benchmarking over the network. But in local machine microbenchmarks where you are benchmarking how quickly the app can do nothing, Phusion Passenger will appear to be twice as slow because of the extra proxy layer. On the other hand, that extra proxy layer is what allows us to provide accurate statistics and to implement robust process coordination, so it's not there for nothing. We do have some ideas on how to address even this in the future.
+The result is that Passenger is up to 4x faster than Unicorn in the best case, and about as fast as Unicorn in the worst case.
 
-### I/O-bound, slow requests
-
-For slow requests that are bound by blocking I/O, Unicorn and the open source version of Phusion Passenger perform similarly, thanks to their identical I/O concurrency models.
-
-Phusion Passenger Enterprise achieves higher concurrency than both Unicorn and the open source version of Phusion Passenger, thanks to support for multithreading.
-
-Note that concurrency is not the same as performance. Because of the limited amount of concurrency provided by the multi-process model, Unicorn and Phusion Passenger (open source) cannot achieve a high throughput for these kinds of workloads because it will spend a lot of time waiting for the kernel to give it more data. While waiting, it does not use CPU, so your system is being underutilized. You can offset this by spawning more processes, but that requires quite some memory.
+Passenger even provides [a detailed optimization guide](https://www.phusionpassenger.com/library/config/optimization/) to help you squeeze every last bit of performance out of your application.
 
 ## Security
 
@@ -66,13 +65,11 @@ The open source version provides tools for debugging stuck applications by displ
 
 Unicorn's documentation consists of a number of short documents on [the Unicorn website](http://unicorn.bogomips.org/index.html). Its documentation is short, clear and concise. For the most part, the Unicorn documentation assumes that the user is already familiar with the Apache or Nginx, and provides no further documentation on the usage of the web server. The documentation requires deep system administration knowledge to understand.
 
-Phusion Passenger provides an extensive Users Guide ([Apache version](http://www.modrails.com/documentation/Users%20guide%20Apache.html), [Nginx version](http://www.modrails.com/documentation/Users%20guide%20Nginx.html)). It documents installation, uninstallation, cryptographic verification, basic usage, deployment, management and troubleshooting in detail, with OS-specific information and instructions. There exist appendices and documents which describe the internals in detail, e.g. the [Architectural Overview](http://www.modrails.com/documentation/Architectural%20overview.html) and the appendix which describes [the workings of the Smart Spawning Method](http://www.modrails.com/documentation/Users%20guide%20Nginx.html#spawning_methods_explained). There is also a detailed reference for all possible Phusion Passenger configuration options. The documentation tries to appeal to both novices (those who are neither familiar with Apache/Nginx, nor with Ruby, or even Unix system administration) as well as advanced users. This is, for example, shown in the [About environment variables](http://www.modrails.com/documentation/Users%20guide%20Nginx.html#about_environment_variables) appendix.
-
-Incidentally, the Phusion Passenger documentation for the Smart Spawning Method also documents caveats that one should be aware of when using preload_app in Unicorn, for which minimal documentation exists. This is because both mechanisms are similar.
+Passenger provides an extensive [library of documentation](https://www.phusionpassenger.com/library/). It documents everything from installation, management, administration and troubleshooting to scaling and optimization. There exist appendices and documents which describe the internals in detail, e.g. the [Architectural Overview](http://www.modrails.com/documentation/Architectural%20overview.html). There is also a detailed reference for all possible Passenger configuration options. The documentation tries to appeal to both novices (those who are neither familiar with Apache/Nginx, nor with Ruby, or even Unix system administration) as well as advanced users. This is, for example, shown in the [deployment walkthrough](https://www.phusionpassenger.com/library/walkthroughs/deploy/).
 
 ## Language and runtime support
 
-Phusion Passenger is a polyglot, multi-application server. It supports [Python](http://www.modrails.com/documentation/Users%20guide%20Apache.html#_deploying_a_wsgi_python_application), [[Node.js|Phusion Passenger: Node.js tutorial]] and [[Meteor|Phusion Passenger: Meteor tutorial]]. Unicorn is Ruby-only.
+Phusion Passenger is a polyglot, multi-application server. It supports Python, Node.js and Meteor. Unicorn is Ruby-only.
 
 Unicorn does not support JRuby and Rubinius, while Phusion Passenger does.
 
