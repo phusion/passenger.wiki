@@ -33,7 +33,7 @@ As of version 5.x, the Passenger HTTP engine [has been rewritten from the ground
 
 The result is that Passenger is up to 4x faster than Unicorn in the best case, and about as fast as Unicorn in the worst case.
 
-Passenger even provides [a detailed optimization guide](https://www.phusionpassenger.com/library/config/optimization/) to help you squeeze every last bit of performance out of your application.
+Unicorn tries its best to be as fast as possible, but is limited by the fact that it is written in Ruby. Unicorn also provides less guidance on tweaking and optimization, while Passenger does by providing [a detailed optimization guide](https://www.phusionpassenger.com/library/config/optimization/) to help you squeeze every last bit of performance out of your application.
 
 ## Security
 
