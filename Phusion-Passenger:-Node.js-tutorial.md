@@ -69,9 +69,9 @@ Here are some of the benefits that you will gain:
  * **Process management and supervision**<br>
    Node.js processes are automatically started, and automatically restarted when they crash.
  * **Statistics and insight**<br>
-   Phusion Passenger provides tools for inspecting the applications' status, such what requests they're currently processing, how many requests they've processed.
+   Phusion Passenger provides tools for inspecting the applications' status, such as what requests they're currently processing, how many requests they've processed.
  * **Scaling and load balancing**<br>
-   Based on current traffic, Phusion Passenger can spawn more Node.js processes to handle the load, or spin down some existing Node.js processes to conserve resources. Phusion Passenger automatically load balances traffic across Node.js process. The load balancing mechanism utilizes a smart "first-available" selection algorithm to avoid problems caused by slow requests. Although Node.js is single-threaded, this approach allows you to utilize multiple CPU cores.
+   Based on current traffic, Phusion Passenger can spawn more Node.js processes to handle the load, or spin down some existing Node.js processes to conserve resources. Phusion Passenger automatically load balances traffic across Node.js processes. The load balancing mechanism utilizes a smart "first-available" selection algorithm to avoid problems caused by slow requests. Although Node.js is single-threaded, this approach allows you to utilize multiple CPU cores.
  * **I/O security**<br>
    Node.js is automatically put behind a buffering web server, such as Nginx or Apache, which preprocesses and postprocesses HTTP requests and responses. This protects the Node.js app against slow-client attacks such as Slowloris. It also provides a secure environment which sanitizes HTTP headers, to protect against vulnerabilities in the app's HTTP parser.
  * **System security**<br>
