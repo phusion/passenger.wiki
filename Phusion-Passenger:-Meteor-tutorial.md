@@ -389,7 +389,7 @@ Phusion Passenger's Standalone mode is primarily meant to be a development tool,
 
 As you will learn later, the Nginx integration mode and Apache integration mode are primarily meant for production, so they start Meteor in production mode by default. You will also later learn how to change that.
 
-There is also this `meteor bundle` thing. How Phusion Passenger works with that is covered in detail in [Deploying to production](#deploying_to_production).
+There is also this `meteor build` thing. How Phusion Passenger works with that is covered in detail in [Deploying to production](#deploying_to_production).
 
 <a name="further_configuration"></a>
 ### Further configuration
@@ -405,7 +405,7 @@ There are two options when deploying a Meteor app in production mode. You can ei
 
 If you deploy a raw Meteor application directory on Phusion Passenger, then Passenger will start your Meteor app using the `meteor` command. Therefore, Meteor must be installed on the same server.
 
-A Meteor bundle is created by the `meteor bundle` command. This command transforms your Meteor app into a normal Node.js app and will bundle the Meteor runtime into the application. Therefore, if you deploy the resulting bundle, Phusion Passenger will treat your Meteor app as a normal Node.js app, and does not require Meteor to be installed on the same server.
+A Meteor bundle is created by the `meteor build` command. This command transforms your Meteor app into a normal Node.js app and will bundle the Meteor runtime into the application. Therefore, if you deploy the resulting bundle, Phusion Passenger will treat your Meteor app as a normal Node.js app, and does not require Meteor to be installed on the same server.
 
 Deploying a bundle is the preferred option when in production.
 
@@ -434,14 +434,15 @@ Login to your server, and extract the tarball to a directory of your choice:
 Go to the app directory's directory, create a Meteor bundle and upload it to your server:
 
     cd /Users/phusion/webapps/leaderboard
-    meteor bundle leaderboard.tar.gz
+    meteor build --server-only ../leaderboard && mv ../leaderboard/*.tar.gz leaderboard.tar.gz
     scp leaderboard.tar.gz yourserver:
 
 Login to your server, and extract the tarball to a directory of your choice:
 
-    sudo mkdir -p /webapps
-    cd /webapps
+    sudo mkdir -p /webapps/bundle
+    cd /webapps/bundle
     sudo tar xzvf ~/leaderboard.tar.gz
+    cd /webapps/
     mv bundle leaderboard
     sudo chown -R $USER: leaderboard
 
