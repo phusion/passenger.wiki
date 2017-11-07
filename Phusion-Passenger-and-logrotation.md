@@ -1,1 +1,1 @@
-This documentation has moved to the [Passenger Library/Administration](https://www.phusionpassenger.com/library/admin) (log rotation).
+This documentation has been migrated to the [Passenger Library/Administration](https://www.phusionpassenger.com/library/admin) (log rotation).
