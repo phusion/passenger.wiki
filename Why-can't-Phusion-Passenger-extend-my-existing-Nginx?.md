@@ -1,3 +1,5 @@
+## Note! This document is outdated. As of 2017 dynamic modules are available in Nginx.
+
 You're probably reading this page because you ran `passenger-install-nginx-module`, and it warned you that it's about to install an entirely new Nginx installation, one that exists in parallel to your existing one. There's probably one big question in your mind:
 
 > "I already installed Nginx through my operating system, using apt-get or yum. Why can't Phusion Passenger use that?"
