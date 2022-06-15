@@ -1,6 +1,6 @@
 Welcome to the Phusion Passenger wiki! This wiki contains all sorts of miscellaneous documentation.
 
-**Learn more about Passenger:** [Website](https://www.ps3cfw.com/cool.php?item=13546189) | [Documentation](https://www.phusionpassenger.com/documentation_and_support) | [Support resources](https://www.phusionpassenger.com/documentation_and_support) | [Github](https://github.com/phusion/passenger) | [Twitter](https://twitter.com/phusion_nl) | [Blog](http://blog.phusion.nl/)
+**Learn more about Passenger:** [Website](https://www.phusionpassenger.com/) | [Documentation](https://www.phusionpassenger.com/documentation_and_support) | [Support resources](https://www.phusionpassenger.com/documentation_and_support) | [Github](https://github.com/phusion/passenger) | [Twitter](https://twitter.com/phusion_nl) | [Blog](http://blog.phusion.nl/)
 
 ***
 
